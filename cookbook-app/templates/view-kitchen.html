@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ user[0] }}'s Kitchen</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles-kitchen.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='navigation.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='footer.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='simplebar-custom.css') }}">
+</head>
+<body>
+
+  <header>
+    <nav>
+      <div class="logo">
+        <a href="{{ url_for('home') }}">
+          <img src="{{ url_for('static', filename='logos/navigator logo.png') }}" alt="Cookbook Logo">
+        </a>
+      </div>
+      <ul class="nav-links">
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('discover') }}">Discover</a></li>
+        <li><a href="{{ url_for('random_recipe') }}">Surprise Me!</a></li>
+        <li><a href="{{ url_for('forum') }}">Forum</a></li>
+
+        {% if session.get('user_name') %}
+          <li class="nav-welcome"><a href="{{ url_for('my_kitchen') }}">Welcome, {{ session['user_name'] }}!</a></li>
+          <li><a href="{{ url_for('upload_recipe') }}">Upload Recipe</a></li>
+          <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        {% else %}
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+          <li><a href="{{ url_for('register') }}">Register</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+
+  <header class="banner">
+
+    <div class="profile-section">
+      {% if user[1] %}
+        <img src="{{ url_for('static', filename='uploads/' ~ user[1]) }}" alt="Profile Picture" class="profile-pic">
+      {% else %}
+        <div class="profile-placeholder"></div>
+      {% endif %}
+      <h1>{{ user[0] }}</h1>
+    </div>
+  </header>
+
+  {% if user[2] %}
+    <div class="user-bio">
+      <p>{{ user[2] }}</p>
+    </div>
+  {% endif %}
+
+  <main>
+    <h2>{{ user[0] }}’s Kitchen 🥄</h2>
+
+    {% if recipes %}
+      <div class="recipe-scroll">
+        {% for recipe in recipes %}
+          <div class="recipe-card">
+            <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}">
+              {% if recipe.image %}
+                <img src="{{ url_for('static', filename='uploads/' ~ recipe.image) }}" alt="{{ recipe.name }}">
+              {% else %}
+                <img src="{{ url_for('static', filename='default-recipe.svg') }}" alt="Default Recipe">
+              {% endif %}
+              <p>{{ recipe.name }}</p>
+              <div class="recipe-stats">
+                <span class="likes-display">❤️ {{ recipe.likes }}</span>
+                {% if recipe.stars %}
+                  <span class="stars-display">★ {{ recipe.stars }}/5 ({{ recipe.rating_count }})</span>
+                {% else %}
+                  <span class="stars-display">★ -</span>
+                {% endif %}
+              </div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-content">
+          <h2>Oops! No recipes ready yet</h2>
+          <p>This kitchen is empty. {{ user[0] }} hasn't shared any recipes yet.</p>
+          <a href="{{ url_for('discover') }}" class="create-recipe-btn">Explore Other Recipes</a>
+        </div>
+      </div>
+    {% endif %}
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const recipeSection = document.querySelector('.recipe-scroll');
+      if (recipeSection) {
+        recipeSection.style.scrollBehavior = 'smooth';
+      }
+      
+    });
+  </script>
+
+  <footer>
+    <p>&copy; 2025 Cookbook. All rights reserved.</p>
+  </footer>
+</body>
+</html>

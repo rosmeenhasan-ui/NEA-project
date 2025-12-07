@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload a recipe</title>
+  <link href="{{ url_for('static', filename='styles-upload-recipe.css') }}" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='navigation.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='footer.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='simplebar-custom.css') }}">
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo">
+        <a href="{{ url_for('home') }}">
+          <img src="{{ url_for('static', filename='logos/navigator logo.png') }}" alt="Cookbook Logo">
+        </a>
+      </div>
+      <ul class="nav-links">
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('discover') }}">Discover</a></li>
+        <li><a href="{{ url_for('random_recipe') }}">Surprise Me!</a></li>
+        <li><a href="{{ url_for('forum') }}">Forum</a></li>
+        {% if session.get('user_name') %}
+          <li class="nav-welcome"><a href="{{ url_for('my_kitchen') }}">Welcome, {{ session['user_name'] }}!</a></li>
+          <li><a href="{{ url_for('upload_recipe') }}">Upload Recipe</a></li>
+          <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        {% else %}
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+          <li><a href="{{ url_for('register') }}">Register</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+  
+  <div class="heading-container">
+   <h1 id="title">
+    Upload your own recipe!
+   </h1>
+   <p id="description">
+    Please fill in this form to share your recipe with the CookBook community!
+   </p>
+  </div>
+  <form id="recipe-form" action="{{ url_for('upload_recipe') }}" enctype="multipart/form-data" method="post">
+   <fieldset>
+    <p class="input-query">
+     What type of recipe are you sharing?
+    </p>
+    <label class="recipe-radio">
+     <input name="recipe_type" type="radio" value="Starter"/>
+     Starter
+    </label>
+    <label class="recipe-radio">
+     <input name="recipe_type" type="radio" value="Main"/>
+     Main
+    </label>
+    <label class="recipe-radio">
+     <input name="recipe_type" type="radio" value="Sides"/>
+     Sides
+    </label>
+    <label class="recipe-radio">
+     <input name="recipe_type" type="radio" value="Dessert"/>
+     Dessert
+    </label>
+    <br/>
+    <p class="input-query">
+     What is the name of your recipe?
+    </p>
+    <input name="recipe_name" placeholder="i.e. Macaroni and Cheese" required="" type="text"/>
+    <br/>
+    <label class="input-query">
+     Ingredients
+    </label>
+    <div id="ingredients-container">
+     <div class="ingredient-row">
+      <div class="ingredient-input-group">
+        <input type="number" name="ingredient_amounts[]" placeholder="Amount" step="0.1" min="0" class="ingredient-amount">
+        <select name="ingredient_units[]" class="ingredient-unit">
+          <option value="">No unit</option>
+          <option value="g">g (grams)</option>
+          <option value="kg">kg (kilograms)</option>
+          <option value="ml">ml (milliliters)</option>
+          <option value="l">l (liters)</option>
+          <option value="tsp">tsp (teaspoon)</option>
+          <option value="tbsp">tbsp (tablespoon)</option>
+          <option value="cup">cup</option>
+          <option value="oz">oz (ounces)</option>
+          <option value="lb">lb (pounds)</option>
+          <option value="pinch">pinch</option>
+          <option value="dash">dash</option>
+          <option value="clove">clove(s)</option>
+          <option value="handful">handful</option>
+          <option value="slice">slice</option>
+          <option value="piece">piece</option>
+          <option value="can">can</option>
+          <option value="packet">packet</option>
+        </select>
+        <input type="text" name="ingredient_names[]" placeholder="Ingredient name" class="ingredient-name" required>
+      </div>
+      <button aria-label="Remove ingredient" class="remove-ingredient" type="button">
+       –
+      </button>
+     </div>
+    </div>
+    <button id="add-ingredient" type="button">
+     + Add Ingredient
+    </button>
+    <br/>
+    <label for="prep-time">
+     Preparation Time (minutes)
+    </label>
+    <input id="prep-time" min="1" name="prep_time" required="" type="number"/>
+    <br/>
+    <label for="instructions">
+     Instructions
+    </label>
+    <br/>
+    <textarea id="instructions" name="instructions" placeholder="Step-by-step guide" required="" rows="5"></textarea>
+    <br/>
+    <label for="description">
+     Description
+    </label>
+    <div class="description-container">
+      <textarea id="description" name="description" placeholder="Describe your recipe..." rows="3" required></textarea>
+    </div>
+    <br/>
+    <label for="image">
+     Upload an Image
+    </label>
+    <input accept="image/*" id="recipe-image-input" name="image" type="file" required/>
+    
+    <!-- Google Images Search Section -->
+    <div class="image-search-section">
+      <h3>Or search for an image online:</h3>
+      <div class="search-container">
+        <input type="text" id="image-search-input" placeholder="Search for images (e.g., 'spaghetti carbonara')" />
+        <button type="button" id="search-images-btn">Search</button>
+      </div>
+      <div id="image-search-results" class="search-results" style="display: none;">
+        <h4>Search Results:</h4>
+        <div class="image-grid" id="image-grid">
+          <!-- Search results will be populated here -->
+        </div>
+      </div>
+    </div>
+   </fieldset>
+   <div class="submit-container">
+    <input id="submit" type="submit" value="Submit"/>
+   </div>
+   <br/>
+  </form>
+	<script>
+	  // Get references to the ingredient container and "Add Ingredient" button
+	  const container = document.getElementById('ingredients-container');
+	  const addButton = document.getElementById('add-ingredient');
+
+	  // Function to create a new ingredient input row
+	  function createIngredientRow() {
+		// Create a wrapper <div> for one ingredient row
+		const row = document.createElement('div');
+		row.className = 'ingredient-row';
+
+		// Create the ingredient input group
+		const inputGroup = document.createElement('div');
+		inputGroup.className = 'ingredient-input-group';
+
+		// Create amount input
+		const amountInput = document.createElement('input');
+		amountInput.type = 'number';
+		amountInput.name = 'ingredient_amounts[]';
+		amountInput.placeholder = 'Amount';
+		amountInput.step = '0.1';
+		amountInput.min = '0';
+		amountInput.className = 'ingredient-amount';
+
+		// Create unit select
+		const unitSelect = document.createElement('select');
+		unitSelect.name = 'ingredient_units[]';
+		unitSelect.className = 'ingredient-unit';
+		
+		const units = [
+			{value: '', text: 'No unit'},
+			{value: 'g', text: 'g (grams)'},
+			{value: 'kg', text: 'kg (kilograms)'},
+			{value: 'ml', text: 'ml (milliliters)'},
+			{value: 'l', text: 'l (liters)'},
+			{value: 'tsp', text: 'tsp (teaspoon)'},
+			{value: 'tbsp', text: 'tbsp (tablespoon)'},
+			{value: 'cup', text: 'cup'},
+			{value: 'oz', text: 'oz (ounces)'},
+			{value: 'lb', text: 'lb (pounds)'},
+			{value: 'pinch', text: 'pinch'},
+			{value: 'dash', text: 'dash'},
+			{value: 'clove', text: 'clove(s)'},
+			{value: 'handful', text: 'handful'},
+			{value: 'slice', text: 'slice'},
+			{value: 'piece', text: 'piece'},
+			{value: 'can', text: 'can'},
+			{value: 'packet', text: 'packet'}
+		];
+		
+		units.forEach(unit => {
+			const option = document.createElement('option');
+			option.value = unit.value;
+			option.textContent = unit.text;
+			unitSelect.appendChild(option);
+		});
+
+		// Create ingredient name input
+		const nameInput = document.createElement('input');
+		nameInput.type = 'text';
+		nameInput.name = 'ingredient_names[]';
+		nameInput.placeholder = 'Ingredient name';
+		nameInput.className = 'ingredient-name';
+		nameInput.required = true;
+
+		// Append inputs to group
+		inputGroup.appendChild(amountInput);
+		inputGroup.appendChild(unitSelect);
+		inputGroup.appendChild(nameInput);
+
+		// Create a remove button for this ingredient row
+		const removeBtn = document.createElement('button');
+		removeBtn.type = 'button';      // So it doesn't trigger form submission
+		removeBtn.className = 'remove-ingredient';
+		removeBtn.textContent = '–';    // Display a minus sign
+		removeBtn.setAttribute('aria-label', 'Remove ingredient');
+		removeBtn.addEventListener('click', function() {
+		  row.remove();                 // When clicked, remove this row
+		});
+
+		// Assemble the row and add to the container
+		row.appendChild(inputGroup);
+		row.appendChild(removeBtn);
+		container.appendChild(row);
+	  }
+
+	  // Attach click event to "Add Ingredient" button to add new rows
+	  addButton.addEventListener('click', createIngredientRow);
+	</script>
+	
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+	<script src="{{ url_for('static', filename='cropper.js') }}"></script>
+	<script src="{{ url_for('static', filename='crop-interface.js') }}"></script>
+	<script>
+	  setupCroppingFileInput('recipe-image-input', function(croppedFile) {
+	    const fileInput = document.getElementById('recipe-image-input');
+	    const dataTransfer = new DataTransfer();
+	    dataTransfer.items.add(croppedFile);
+	    fileInput.files = dataTransfer.files;
+	    alert('Image cropped successfully! You can now fill in other details and submit the form.');
+	  }, { aspectRatio: 4/3 });
+	  
+	  document.getElementById('recipe-image-input').addEventListener('change', function(e) {
+	    if (e.target.files && e.target.files.length > 0) {
+	      console.log('Image file selected');
+	    }
+	  });
+	  
+	  document.getElementById('recipe-form').addEventListener('submit', function(e) {
+	    const fileInput = document.getElementById('recipe-image-input');
+	    if (!fileInput.files || fileInput.files.length === 0) {
+	      e.preventDefault();
+	      alert('Please upload an image or select one from Unsplash search.');
+	      return false;
+	    }
+	    
+	    const description = document.getElementById('description').value.trim();
+	    if (!description) {
+	      e.preventDefault();
+	      alert('Please enter a description for your recipe.');
+	      return false;
+	    }
+	  });
+	  
+	  // Google Images Search Functionality
+	  document.getElementById('search-images-btn').addEventListener('click', function() {
+	    const query = document.getElementById('image-search-input').value.trim();
+	    if (!query) {
+	      alert('Please enter a search term');
+	      return;
+	    }
+	    
+	    // Show loading state
+	    const resultsDiv = document.getElementById('image-search-results');
+	    const imageGrid = document.getElementById('image-grid');
+	    resultsDiv.style.display = 'block';
+	    imageGrid.innerHTML = '<p>Searching for images...</p>';
+	    
+	    // Make API request
+	    fetch(`/api/search_images?q=${encodeURIComponent(query)}`)
+	      .then(response => response.json())
+	      .then(data => {
+	        if (data.images && data.images.length > 0) {
+	          displaySearchResults(data.images);
+	        } else {
+	          imageGrid.innerHTML = '<p>No images found. Try a different search term.</p>';
+	        }
+	      })
+	      .catch(error => {
+	        console.error('Error searching images:', error);
+	        imageGrid.innerHTML = '<p>Error searching for images. Please try again.</p>';
+	      });
+	  });
+	  
+	  function displaySearchResults(images) {
+	    const imageGrid = document.getElementById('image-grid');
+	    imageGrid.innerHTML = '';
+	    
+	    images.forEach((image, index) => {
+	      const imageDiv = document.createElement('div');
+	      imageDiv.className = 'search-result-item';
+	      imageDiv.innerHTML = `
+	        <img src="${image.thumbnail}" alt="${image.title}" class="search-thumbnail" />
+	        <div class="image-overlay">
+	          <button type="button" class="select-image-btn" data-image-url="${image.link}">
+	            Select & Crop
+	          </button>
+	        </div>
+	        <p class="image-credit">Photo by ${image.author} on Unsplash</p>
+	      `;
+	      
+	      // Add click handler for image selection
+	      const selectBtn = imageDiv.querySelector('.select-image-btn');
+	      selectBtn.addEventListener('click', function() {
+	        selectImageFromSearch(image.link);
+	      });
+	      
+	      imageGrid.appendChild(imageDiv);
+	    });
+	  }
+	  
+	  function selectImageFromSearch(imageUrl) {
+	    // Convert URL to blob and create a file
+	    fetch(imageUrl)
+	      .then(response => response.blob())
+	      .then(blob => {
+	        // Create a file from the blob
+	        const file = new File([blob], 'search-image.jpg', { type: 'image/jpeg' });
+	        
+	        // Set up the upload handler for after cropping
+	        const fileInput = document.getElementById('recipe-image-input');
+	        window.cropInterface.setUploadHandler(function(croppedFile) {
+	          const newDataTransfer = new DataTransfer();
+	          newDataTransfer.items.add(croppedFile);
+	          fileInput.files = newDataTransfer.files;
+	          alert('Image selected and cropped!');
+	        });
+	        
+	        // Show the crop modal directly
+	        window.cropInterface.showCropModal(file, { aspectRatio: 4/3 });
+	        
+	        // Hide search results
+	        document.getElementById('image-search-results').style.display = 'none';
+	      })
+	      .catch(error => {
+	        console.error('Error loading image:', error);
+	        alert('Error loading image. Please try another one.');
+	      });
+	  }
+	  
+	</script>
+
+  <footer>
+    <p>&copy; 2025 Cookbook. All rights reserved.</p>
+  </footer>
+ </body>
+</html>

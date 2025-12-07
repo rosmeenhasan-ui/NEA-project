@@ -1,0 +1,17 @@
+footer {
+  position: static;
+  background: linear-gradient(135deg, #2C6E49 0%, #437A46 100%);
+  color: white;
+  text-align: center;
+  padding: 1.5rem;
+  margin-top: 3rem;
+  font-family: 'Nunito', sans-serif;
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+footer p {
+  margin: 0;
+  font-size: 0.9rem;
+}

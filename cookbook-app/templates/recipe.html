@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ recipe.name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles-recipe.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='navigation.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='footer.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='simplebar-custom.css') }}">
+</head>
+<body>
+  <header>
+	<nav>
+      <div class="logo">
+        <a href="{{ url_for('home') }}">
+          <img src="{{ url_for('static', filename='logos/navigator logo.png') }}" alt="Cookbook Logo">
+        </a>
+      </div>
+      <ul class="nav-links">
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('discover') }}">Discover</a></li>
+        <li><a href="{{ url_for('random_recipe') }}">Surprise Me!</a></li>
+        <li><a href="{{ url_for('forum') }}">Forum</a></li>
+        {% if session.get('user_name') %}
+          <li class="nav-welcome"><a href="{{ url_for('my_kitchen') }}">Welcome, {{ session['user_name'] }}!</a></li>
+          <li><a href="{{ url_for('upload_recipe') }}">Upload Recipe</a></li>
+          <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        {% else %}
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+          <li><a href="{{ url_for('register') }}">Register</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+  
+  <section>
+  <h1>{{ recipe.name }}</h1>
+  <p class="author">By: <a href="{{ url_for('view_kitchen', user_id=recipe.user_id) }}" class="author-link">{{ recipe.author }}</a></p>
+
+	<main class="recipe-container">
+	  <section class="recipe-text">
+		<h2>Description</h2>
+		<p>{{ recipe.description }}</p>
+
+		<h2>Ingredients</h2>
+		<ul>
+		  {% for ingredient in recipe.ingredients %}
+			<li>{{ ingredient }}</li>
+		  {% endfor %}
+		</ul>
+
+		<h2>Instructions</h2>
+		<p>{{ recipe.instructions }}</p>
+
+		<p><strong>Prep Time:</strong> {{ recipe.prep_time }} minutes</p>
+	  </section>
+
+	  <aside class="recipe-sidebar">
+		{% if recipe.image %}
+		  <img src="{{ url_for('static', filename='uploads/' ~ recipe.image) }}" alt="{{ recipe.name }}">
+		{% else %}
+		  <img src="{{ url_for('static', filename='default-recipe.svg') }}" alt="Recipe image">
+		{% endif %}
+
+		<div class="rating-box">
+		  <h3>Rate this Recipe</h3>
+		  <p><strong>Current Score:</strong> {{ recipe.rating }}</p>
+		  
+		  {% if user_vote_status is not none %}
+			{% if user_vote_status == 1 %}
+			  <div class="vote-status liked">+1</div>
+			{% elif user_vote_status == -1 %}
+			  <div class="vote-status disliked">-1</div>
+			{% endif %}
+		  {% endif %}
+		  <div class="vote-buttons">
+			<form action="{{ url_for('vote_recipe', recipe_id=recipe.id, action='up') }}" method="post">
+			  <button type="submit" class="vote-btn love-btn" data-action="love">
+				Like
+			  </button>
+			</form>
+			<form action="{{ url_for('vote_recipe', recipe_id=recipe.id, action='down') }}" method="post">
+			  <button type="submit" class="vote-btn dislike-btn" data-action="dislike">
+				Dislike
+			  </button>
+			</form>
+		  </div>
+		</div>
+	  </aside>
+	</main>
+	</section>
+
+	<section class="comments-section">
+		<div class="comments-container">
+			<h3>Comments & Reviews</h3>
+			
+			{% if session.get('user_name') %}
+			<div class="add-comment-form">
+				<form action="{{ url_for('add_comment', recipe_id=recipe.id) }}" method="post" class="comment-form">
+					<div class="comment-form-header">
+						<div class="user-info">
+							{% if current_user_profile_pic %}
+								<img src="{{ url_for('static', filename='uploads/' ~ current_user_profile_pic) }}" 
+									 alt="Your profile" class="commenter-avatar">
+							{% else %}
+								<div class="commenter-avatar default-avatar" data-initial="{{ session['user_name'][0].upper() }}"></div>
+							{% endif %}
+							<span class="commenter-name">{{ session['user_name'] }}</span>
+						</div>
+					</div>
+					
+					<div class="rating-input">
+						<label for="rating">Rate this recipe:</label>
+						<div class="star-rating">
+							<input type="radio" id="star5" name="rating" value="5" required>
+							<label for="star5" class="star">★</label>
+							<input type="radio" id="star4" name="rating" value="4">
+							<label for="star4" class="star">★</label>
+							<input type="radio" id="star3" name="rating" value="3">
+							<label for="star3" class="star">★</label>
+							<input type="radio" id="star2" name="rating" value="2">
+							<label for="star2" class="star">★</label>
+							<input type="radio" id="star1" name="rating" value="1">
+							<label for="star1" class="star">★</label>
+						</div>
+					</div>
+					
+					<textarea name="comment" placeholder="Share your thoughts about this recipe..." required></textarea>
+					<button type="submit" class="submit-comment-btn">Post Comment</button>
+				</form>
+			</div>
+			{% else %}
+			<div class="login-prompt">
+				<p><a href="{{ url_for('login') }}">Login</a> to leave a comment and rating!</p>
+			</div>
+			{% endif %}
+			
+			<div class="comments-list">
+				{% if comments %}
+					{% for comment in comments %}
+					<div class="comment-item" data-comment-id="{{ comment.id }}">
+						<div class="comment-header">
+							<div class="commenter-info">
+								<a href="{{ url_for('view_kitchen', user_id=comment.user_id) }}" class="commenter-link">
+									{% if comment.profile_pic %}
+										<img src="{{ url_for('static', filename='uploads/' ~ comment.profile_pic) }}" 
+											 alt="{{ comment.username }}" class="commenter-avatar">
+									{% else %}
+										<div class="commenter-avatar default-avatar" data-initial="{{ comment.username[0].upper() }}"></div>
+									{% endif %}
+									<span class="commenter-name">{{ comment.username }}</span>
+									{% if comment.is_author %}
+										<span class="author-badge">(Author)</span>
+									{% endif %}
+								</a>
+							</div>
+							<div class="comment-rating">
+								<div class="stars-display">
+									{% for i in range(1, 6) %}
+										<span class="star {% if i <= comment.rating %}filled{% endif %}">★</span>
+									{% endfor %}
+									<span class="rating-number">{{ comment.rating }}/5</span>
+								</div>
+							</div>
+						</div>
+						<div class="comment-content">
+							<p>{{ comment.comment }}</p>
+						</div>
+					<div class="comment-footer">
+						<div class="comment-actions">
+							<span class="comment-date">{{ comment.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+							<div class="comment-votes">
+								<button onclick="voteComment({{ comment.id }}, 1)" class="comment-like-btn {% if comment.user_vote == 1 %}active{% endif %}">
+									👍 {{ comment.like_count or 0 }}
+								</button>
+								<button onclick="voteComment({{ comment.id }}, -1)" class="comment-dislike-btn {% if comment.user_vote == -1 %}active{% endif %}">
+									👎 {{ comment.dislike_count or 0 }}
+								</button>
+								<button onclick="replyToComment({{ comment.id }}, '{{ comment.username }}')" class="reply-btn">Reply</button>
+							</div>
+						</div>
+						{% if session.get('user_id') == comment.user_id %}
+							<button onclick="deleteComment({{ comment.id }})" class="delete-comment-btn">Delete</button>
+						{% endif %}
+					</div>
+					
+					{% if comment.replies %}
+					<div class="replies-section">
+						{% for reply in comment.replies %}
+						<div class="reply-item">
+							<div class="reply-header">
+								<div class="replyer-info">
+									<a href="{{ url_for('view_kitchen', user_id=reply.user_id) }}" class="replyer-link">
+										{% if reply.profile_pic %}
+											<img src="{{ url_for('static', filename='uploads/' ~ reply.profile_pic) }}" 
+												 alt="{{ reply.username }}" class="replyer-avatar">
+										{% else %}
+											<div class="replyer-avatar default-avatar" data-initial="{{ reply.username[0].upper() }}"></div>
+										{% endif %}
+										<span class="replyer-name">{{ reply.username }}</span>
+										{% if reply.is_author %}
+											<span class="author-badge">(Author)</span>
+										{% endif %}
+									</a>
+								</div>
+								<div class="reply-actions">
+									<span class="reply-date">{{ reply.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+									{% if session.get('user_id') == reply.user_id %}
+										<button onclick="deleteComment({{ reply.id }})" class="delete-reply-btn">Delete</button>
+									{% endif %}
+								</div>
+							</div>
+							<div class="reply-content">
+								<p>{{ reply.comment }}</p>
+							</div>
+						</div>
+						{% endfor %}
+					</div>
+					{% endif %}
+					</div>
+					{% endfor %}
+				{% else %}
+					<div class="no-comments">
+						<p>No comments yet. Be the first to share your thoughts!</p>
+					</div>
+				{% endif %}
+			</div>
+		</div>
+	</section>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  <script>
+    function deleteComment(commentId) {
+      if (confirm('Are you sure you want to delete this comment?')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `{{ url_for('delete_comment', comment_id=0) }}`.replace('0', commentId);
+        document.body.appendChild(form);
+        form.submit();
+      }
+    }
+    
+    function voteComment(commentId, vote) {
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = `{{ url_for('vote_comment', comment_id=0) }}`.replace('0', commentId);
+      
+      const voteInput = document.createElement('input');
+      voteInput.type = 'hidden';
+      voteInput.name = 'vote';
+      voteInput.value = vote;
+      form.appendChild(voteInput);
+      
+      document.body.appendChild(form);
+      form.submit();
+    }
+    
+    function replyToComment(commentId, username) {
+      const replyForm = document.getElementById('reply-form-' + commentId);
+      if (replyForm) {
+        replyForm.style.display = replyForm.style.display === 'none' ? 'block' : 'none';
+      } else {
+        const commentElement = document.querySelector(`[data-comment-id="${commentId}"]`);
+        if (commentElement) {
+          const replyForm = document.createElement('div');
+          replyForm.id = 'reply-form-' + commentId;
+          replyForm.className = 'reply-form';
+          replyForm.innerHTML = `
+            <form action="{{ url_for('add_comment', recipe_id=recipe.id) }}" method="post">
+              <input type="hidden" name="parent_comment_id" value="${commentId}">
+              <textarea name="comment" placeholder="Reply to ${username}..." required></textarea>
+              <div class="reply-buttons">
+                <button type="submit">Post Reply</button>
+                <button type="button" onclick="this.parentElement.parentElement.style.display='none'">Cancel</button>
+              </div>
+            </form>
+          `;
+          commentElement.appendChild(replyForm);
+        }
+      }
+    }
+  </script>
+
+  <footer>
+    <p>&copy; 2025 Cookbook. All rights reserved.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,96 @@
+/* STEP 1: Ensure only HTML scrolls, body does NOT scroll - force scrollbar to always show */
+html {
+  overflow-y: scroll !important;
+  overflow-x: hidden !important;
+  display: block !important;
+  height: auto !important;
+  min-height: 100% !important;
+  scrollbar-gutter: stable !important;
+}
+
+body {
+  overflow-y: visible !important;
+  overflow-x: hidden !important;
+  display: block !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  max-height: none !important;
+}
+
+/* STEP 2: Hide ALL scrollbars by default using universal selector */
+::-webkit-scrollbar {
+  width: 0px !important;
+  display: none !important;
+  background: transparent !important;
+}
+
+/* STEP 3: Explicitly hide body scrollbar */
+body::-webkit-scrollbar {
+  width: 0px !important;
+  display: none !important;
+  background: transparent !important;
+}
+
+/* STEP 4: Hide scrollbars on specific nested elements */
+section::-webkit-scrollbar,
+main::-webkit-scrollbar,
+article::-webkit-scrollbar,
+aside::-webkit-scrollbar,
+div::-webkit-scrollbar,
+header::-webkit-scrollbar,
+footer::-webkit-scrollbar,
+nav::-webkit-scrollbar,
+.recipe-container::-webkit-scrollbar,
+.recipe-text::-webkit-scrollbar,
+.comments-section::-webkit-scrollbar,
+.comments-container::-webkit-scrollbar,
+.comments-list::-webkit-scrollbar {
+  width: 0px !important;
+  display: none !important;
+  background: transparent !important;
+}
+
+/* STEP 5: Show custom scrollbar ONLY on html - comes last so it overrides universal rule */
+html::-webkit-scrollbar {
+  width: 14px !important;
+  display: block !important;
+}
+
+html::-webkit-scrollbar-track {
+  background: rgba(44, 110, 73, 0.1) !important;
+  border-left: 1px solid rgba(44, 110, 73, 0.2) !important;
+  display: block !important;
+}
+
+html::-webkit-scrollbar-thumb {
+  background: #2C6E49 !important;
+  border-radius: 7px !important;
+  border: 2px solid rgba(44, 110, 73, 0.1) !important;
+  display: block !important;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: #437A46 !important;
+}
+
+/* Firefox: Custom scrollbar ONLY on html */
+html {
+  scrollbar-width: thin !important;
+  scrollbar-color: #2C6E49 rgba(44, 110, 73, 0.1) !important;
+}
+
+/* Firefox: Hide scrollbars on body and all other elements */
+body {
+  scrollbar-width: none !important;
+}
+
+section, main, article, aside, div, header, footer, nav,
+.recipe-container, .recipe-text, .comments-section, .comments-container, .comments-list {
+  scrollbar-width: none !important;
+  overflow-y: visible !important;
+}
+
+section, main {
+  overflow-y: visible !important;
+  overflow-x: visible !important;
+}

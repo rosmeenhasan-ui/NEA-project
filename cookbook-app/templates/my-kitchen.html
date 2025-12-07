@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Kitchen</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles-kitchen.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='navigation.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='footer.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='simplebar-custom.css') }}">
+</head>
+<body>
+  <header>
+	<nav>
+      <div class="logo">
+        <a href="{{ url_for('home') }}">
+          <img src="{{ url_for('static', filename='logos/navigator logo.png') }}" alt="Cookbook Logo">
+        </a>
+      </div>
+		  <ul class="nav-links">
+			<li><a href="{{ url_for('home') }}">Home</a></li>
+			<li><a href="{{ url_for('discover') }}">Discover</a></li>
+			<li><a href="{{ url_for('random_recipe') }}">Surprise Me!</a></li>
+			<li><a href="{{ url_for('forum') }}">Forum</a></li>
+			{% if session.get('user_name') %}
+			  <li class="nav-welcome"><a href="{{ url_for('my_kitchen') }}">Welcome, {{ session['user_name'] }}!</a></li>
+			  <li><a href="{{ url_for('upload_recipe') }}">Upload Recipe</a></li>
+			  <li><a href="{{ url_for('logout') }}">Logout</a></li>
+			{% else %}
+			  <li><a href="{{ url_for('login') }}">Login</a></li>
+			  <li><a href="{{ url_for('register') }}">Register</a></li>
+			{% endif %}
+		  </ul>
+    </nav>
+  </header>
+  
+	<header class="banner" id="banner-header">
+
+	  <div class="profile-section">
+		{% if user[1] %}
+		  <img src="{{ url_for('static', filename='uploads/' ~ user[1]) }}?v={{ range(1, 1000000) | random }}" 
+			   alt="Profile Picture" class="profile-pic">
+		{% else %}
+		  <div class="profile-placeholder"></div>
+		{% endif %}
+		
+		<h1>{{ user[0] }}</h1>
+	  </div>
+	</header>
+
+
+	{% if session.get('user_id') %}
+	  <div class="upload-controls">
+		
+
+		<form id="profile-pic-form" method="POST" action="{{ url_for('upload_profile_pic') }}" enctype="multipart/form-data">
+		  <input id="profile-pic-input" type="file" name="profile_pic" accept="image/*" required>
+		  <button type="submit">Upload Profile</button>
+		</form>
+	  </div>
+	{% endif %}
+
+	<div class="bio-section fade-in">
+		<h3>About Me</h3>
+		{% if user[2] %}
+			<div class="user-bio">
+				<p>{{ user[2] }}</p>
+			</div>
+		{% else %}
+			<div class="no-bio">
+				<p>No bio yet. Tell people about yourself!</p>
+			</div>
+		{% endif %}
+		
+		<div class="bio-edit-section">
+			<button class="edit-bio-btn" onclick="toggleBioEdit()">Edit Bio</button>
+			<div class="bio-edit-form" id="bioEditForm" style="display: none;">
+				<form action="{{ url_for('update_bio') }}" method="post">
+					<textarea name="bio" placeholder="Tell people about yourself, your cooking style, favorite ingredients, etc..." rows="4">{{ user[2] if user[2] else '' }}</textarea>
+					<div class="bio-form-buttons">
+						<button type="submit" class="save-bio-btn">Save Bio</button>
+						<button type="button" class="cancel-bio-btn" onclick="toggleBioEdit()">Cancel</button>
+					</div>
+				</form>
+			</div>
+		</div>
+		
+	</div>
+
+	<main>
+	  <h2>My Recipes</h2>
+	  
+	  {% if recipes %}
+		<div class="recipe-scroll">
+		  {% for recipe in recipes %}
+			<div class="recipe-card">
+			  <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}">
+				
+				{% if recipe.image %}
+				  <img src="{{ url_for('static', filename='uploads/' ~ recipe.image) }}?v={{ range(1, 1000000) | random }}" alt="{{ recipe.name }}">
+				{% else %}
+				  <img src="{{ url_for('static', filename='default-recipe.svg') }}" alt="Default Recipe">
+				{% endif %}
+				
+				<p>{{ recipe.name }}</p>
+				<div class="recipe-stats">
+				  <span class="likes-display">❤️ {{ recipe.likes }}</span>
+				  {% if recipe.stars %}
+					<span class="stars-display">★ {{ recipe.stars }}/5 ({{ recipe.rating_count }})</span>
+				  {% else %}
+					<span class="stars-display">★ -</span>
+				  {% endif %}
+				</div>
+			  </a>
+			  
+			  <div class="recipe-actions">
+				<a href="{{ url_for('edit_recipe', recipe_id=recipe.id) }}" class="edit-recipe-btn">Edit</a>
+				<button onclick="deleteRecipe({{ recipe.id }}, '{{ recipe.name }}')" class="delete-recipe-btn">Delete</button>
+			  </div>
+			</div>
+		  {% endfor %}
+		</div>
+	  {% else %}
+		<div class="empty-state">
+		  <div class="empty-state-content">
+			<h2>Oops! No recipes ready yet</h2>
+			<p>Your kitchen is empty. Time to create your first delicious recipe!</p>
+			<a href="{{ url_for('upload_recipe') }}" class="create-recipe-btn">Create Recipe</a>
+		  </div>
+		</div>
+	  {% endif %}
+	</main>
+
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  <script src="{{ url_for('static', filename='cropper.js') }}"></script>
+  <script src="{{ url_for('static', filename='crop-interface.js') }}"></script>
+  <script>
+    function toggleBioEdit() {
+      const form = document.getElementById('bioEditForm');
+      const isVisible = form.style.display !== 'none';
+      form.style.display = isVisible ? 'none' : 'block';
+    }
+    
+    function deleteRecipe(recipeId, recipeName) {
+      if (confirm(`Are you sure you want to delete "${recipeName}"? This action cannot be undone.`)) {
+        // Create a form to submit the delete request
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `{{ url_for('delete_recipe', recipe_id=0) }}`.replace('0', recipeId);
+        
+        document.body.appendChild(form);
+        form.submit();
+      }
+    }
+    
+  </script>
+  
+  <script>
+    // ===== SIMPLE FADE-IN ANIMATION =====
+    document.addEventListener('DOMContentLoaded', function() {
+      // Add fade-in class to main content
+      const mainContent = document.querySelector('main');
+      if (mainContent) {
+        mainContent.classList.add('fade-in');
+        // Trigger the animation
+        setTimeout(() => {
+          mainContent.classList.add('visible');
+        }, 100);
+      }
+      
+      // Add smooth scroll behavior for recipe section
+      const recipeSection = document.querySelector('.recipe-scroll');
+      if (recipeSection) {
+        recipeSection.style.scrollBehavior = 'smooth';
+      }
+    });
+  </script>
+  
+  <script>
+    // Setup cropping for profile picture upload
+    setupCroppingFileInput('profile-pic-input', function(croppedFile) {
+      const form = document.getElementById('profile-pic-form');
+      const fileInput = document.getElementById('profile-pic-input');
+      
+      // Create a new FileList with the cropped file
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(croppedFile);
+      fileInput.files = dataTransfer.files;
+      
+      // Submit the form
+      form.submit();
+    }, { aspectRatio: 1 }); // Square aspect ratio for profile pictures
+    
+  </script>
+
+  <footer>
+    <p>&copy; 2025 Cookbook. All rights reserved.</p>
+  </footer>
+</body>
+</html>

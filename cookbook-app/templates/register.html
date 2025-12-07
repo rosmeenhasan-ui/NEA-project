@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cookbook Registration</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='navigation.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='footer.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='simplebar-custom.css') }}">
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo">
+        <a href="{{ url_for('home') }}">
+          <img src="{{ url_for('static', filename='logos/navigator logo.png') }}" alt="Cookbook Logo">
+        </a>
+      </div>
+      <ul class="nav-links">
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('discover') }}">Discover</a></li>
+        <li><a href="{{ url_for('random_recipe') }}">Surprise Me!</a></li>
+        <li><a href="{{ url_for('forum') }}">Forum</a></li>
+        {% if session.get('user_name') %}
+          <li class="nav-welcome"><a href="{{ url_for('my_kitchen') }}">Welcome, {{ session['user_name'] }}!</a></li>
+          <li><a href="{{ url_for('upload_recipe') }}">Upload Recipe</a></li>
+          <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        {% else %}
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+          <li><a href="{{ url_for('register') }}">Register</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="fade-in">
+      <div class="heading-container">
+        <h1>Join the Cookbook Community!</h1>
+        <p>Create your account and start your culinary journey with us.</p>
+      </div>
+
+      <form id="register-form" method="post" action="{{ url_for('register') }}">
+    <fieldset>
+      <label for="name">Name:</label>
+      <input type="text" id="name" name="name" placeholder="Enter your name" required>
+
+      <label for="number">Age (must be 16+):</label>
+      <input type="number" id="age" name="age" min="16" max="120" placeholder="Age" required>
+
+      <label for="email">Email:</label>
+      <input type="email" id="email" name="email" placeholder="Enter your email" required>
+
+      <label for="password">Password:</label>
+      <input type="password" id="password" name="password" placeholder="Enter your password" required>
+
+      <label for="dropdown">Which of the following best describes you currently:</label>
+      <select id="dropdown" name="occupation" required>
+        <option value="">Please select one</option>
+        <option value="unemployed">Unemployed</option>
+        <option value="part-time">Part-time Employed</option>
+        <option value="full-employed">Full-time Employed</option>
+        <option value="student">Student</option>
+      </select>
+
+      <p>Of the options below, which are you most comfortable making?</p>
+      <div class="radio-group">
+        <label for="starters" class="radio-label">
+          <input type="radio" id="starters" name="dish-choice" value="starters">
+          Starters
+        </label>
+
+        <label for="main-dishes" class="radio-label">
+          <input type="radio" id="main-dishes" name="dish-choice" value="main-dishes">
+          Main Dishes
+        </label>
+
+        <label for="sides" class="radio-label">
+          <input type="radio" id="sides" name="dish-choice" value="sides">
+          Sides
+        </label>
+
+        <label for="desserts" class="radio-label">
+          <input type="radio" id="desserts" name="dish-choice" value="desserts">
+          Desserts
+        </label>
+      </div>
+
+      <p>Do you follow any particular dietary practices? Select all that apply:</p>
+      <div class="checkbox-group">
+        <label for="diet1" class="checkbox-label">
+          <input type="checkbox" id="diet1" name="diet[]" value="halal">
+          Halal
+        </label>
+
+        <label for="diet2" class="checkbox-label">
+          <input type="checkbox" id="diet2" name="diet[]" value="vegetarian">
+          Vegetarian
+        </label>
+
+        <label for="diet3" class="checkbox-label">
+          <input type="checkbox" id="diet3" name="diet[]" value="vegan">
+          Vegan
+        </label>
+
+        <label for="diet4" class="checkbox-label">
+          <input type="checkbox" id="diet4" name="diet[]" value="gluten-free">
+          Gluten-free
+        </label>
+      </div>
+
+      <p>Tell us a bit about yourself and your journey:</p>
+      <textarea id="bio" name="bio" rows="4" cols="50" maxlength="300" placeholder="What do you want to achieve?"></textarea>
+
+      <label for="terms" class="terms-and-conditions">
+        <input type="checkbox" id="terms" name="terms" value="accepted" required>
+        I accept the <a href="link">terms and conditions</a>
+      </label>
+
+        <div class="submit-container">
+          <input type="submit" id="submit" value="Create Account">
+        </div>
+      </fieldset>
+    </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Cookbook. All rights reserved.</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+  <a class="floating-btn" href="{{ url_for('login') }}">
+    🔐 Login
+  </a>
+</body>
+</html>

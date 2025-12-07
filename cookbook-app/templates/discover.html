@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discover Recipes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles-discover.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='navigation.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='footer.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='simplebar-custom.css') }}">
+  <style>
+    html {
+      height: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow-x: hidden !important;
+    }
+    body {
+      display: flex !important;
+      flex-direction: column !important;
+      min-height: 100vh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      padding-top: 80px !important;
+      box-sizing: border-box !important;
+      position: relative !important;
+      overflow-y: auto !important;
+    }
+    body > header:first-of-type {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 10000 !important;
+    }
+    body > main {
+      flex: 1 1 auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      display: block !important;
+    }
+    body > footer {
+      flex-shrink: 0 !important;
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      width: 100% !important;
+      position: relative !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo">
+        <a href="{{ url_for('home') }}">
+          <img src="{{ url_for('static', filename='logos/navigator logo.png') }}" alt="Cookbook Logo">
+        </a>
+      </div>
+      <ul class="nav-links">
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('discover') }}">Discover</a></li>
+        <li><a href="{{ url_for('random_recipe') }}">Surprise Me!</a></li>
+        <li><a href="{{ url_for('forum') }}">Forum</a></li>
+        {% if session.get('user_name') %}
+          <li class="nav-welcome"><a href="{{ url_for('my_kitchen') }}">Welcome, {{ session['user_name'] }}!</a></li>
+          <li><a href="{{ url_for('upload_recipe') }}">Upload Recipe</a></li>
+          <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        {% else %}
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+          <li><a href="{{ url_for('register') }}">Register</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+  
+  <main>
+    <section>
+    <h1 class="page-title">Discover Recipes</h1>
+    <div class="filter-controls">
+      <input type="text" id="recipeSearchInput" onkeyup="filterRecipes()" placeholder="Search for recipes by name, type, or author..." class="search-input">
+      <div class="dropdown">
+        <button onclick="toggleDropdown()" class="dropbtn">Filter by Type ▼</button>
+        <div id="typeDropdown" class="dropdown-content">
+          <input type="text" placeholder="Search types.." id="typeSearchInput" onkeyup="filterDropdown()">
+          <a href="#" onclick="filterByType(''); return false;">All Types</a>
+          <a href="#" onclick="filterByType('Starter'); return false;">Starter</a>
+          <a href="#" onclick="filterByType('Main'); return false;">Main</a>
+          <a href="#" onclick="filterByType('Sides'); return false;">Sides</a>
+          <a href="#" onclick="filterByType('Dessert'); return false;">Dessert</a>
+        </div>
+      </div>
+    </div>
+    <div class="recipes-grid" id="recipesGrid">
+      {% if recipes %}
+          {% for recipe in recipes %}
+            <div class="recipe-card" data-recipe-name="{{ recipe.name|lower }}" data-recipe-type="{{ recipe.type|lower if recipe.type else '' }}" data-recipe-author="{{ recipe.username|lower if recipe.username else '' }}">
+              <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}">
+                {% if recipe.image %}
+                  <img src="{{ url_for('static', filename='uploads/' ~ recipe.image) }}" alt="{{ recipe.name }}">
+                {% else %}
+                  <img src="{{ url_for('static', filename='images/placeholder.jpg') }}" alt="Placeholder">
+                {% endif %}
+              </a>
+              <div class="card-content">
+                <h2>{{ recipe.name }}</h2>
+                <div class="recipe-stats-discover">
+                  <span class="likes-display-discover">❤️ {{ recipe.likes }}</span>
+                  {% if recipe.stars %}
+                    <span class="stars-display-discover">★ {{ recipe.stars }}/5 ({{ recipe.rating_count }})</span>
+                  {% else %}
+                    <span class="stars-display-discover">★ -</span>
+                  {% endif %}
+                </div>
+                <p><strong>Type:</strong> {{ recipe.type }}</p>
+                <p><strong>Prep Time:</strong> {{ recipe.prep_time }} min</p>
+                <p><strong>By:</strong> 
+                  <a href="{{ url_for('view_kitchen', user_id=recipe.user_id) }}">{{ recipe.username }}</a>
+                </p>
+              </div>
+            </div>
+          {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-state-content">
+            <h2>Oops! No recipes ready yet</h2>
+            <p>Looks like the kitchen is empty. Be the first to share your delicious recipes!</p>
+            {% if session.get('user_name') %}
+              <a href="{{ url_for('upload_recipe') }}" class="create-recipe-btn">Create Recipe</a>
+            {% else %}
+              <a href="{{ url_for('register') }}" class="create-recipe-btn">Join & Create Recipe</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Cookbook. All rights reserved.</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  <script>
+    var selectedType = '';
+
+    function filterRecipes() {
+      var input, filter, grid, cards, card, i, txtValue, recipeName, recipeType, recipeAuthor;
+      input = document.getElementById('recipeSearchInput');
+      filter = input.value.toUpperCase();
+      grid = document.getElementById('recipesGrid');
+      cards = grid.getElementsByClassName('recipe-card');
+
+      for (i = 0; i < cards.length; i++) {
+        card = cards[i];
+        recipeName = card.getAttribute('data-recipe-name') || '';
+        recipeType = card.getAttribute('data-recipe-type') || '';
+        recipeAuthor = card.getAttribute('data-recipe-author') || '';
+        
+        txtValue = (recipeName + ' ' + recipeType + ' ' + recipeAuthor).toUpperCase();
+        
+        var matchesSearch = txtValue.indexOf(filter) > -1;
+        var matchesType = !selectedType || recipeType === selectedType.toLowerCase();
+        
+        if (matchesSearch && matchesType) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      }
+    }
+
+    function toggleDropdown() {
+      document.getElementById("typeDropdown").classList.toggle("show");
+    }
+
+    function filterDropdown() {
+      var input, filter, a, i;
+      input = document.getElementById("typeSearchInput");
+      filter = input.value.toUpperCase();
+      var div = document.getElementById("typeDropdown");
+      a = div.getElementsByTagName("a");
+      for (i = 0; i < a.length; i++) {
+        txtValue = a[i].textContent || a[i].innerText;
+        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+          a[i].style.display = "";
+        } else {
+          a[i].style.display = "none";
+        }
+      }
+    }
+
+    function filterByType(type) {
+      selectedType = type;
+      var button = document.querySelector('.dropbtn');
+      if (type === '') {
+        button.textContent = 'Filter by Type ▼';
+      } else {
+        button.textContent = type + ' ▼';
+      }
+      document.getElementById("typeDropdown").classList.remove("show");
+      filterRecipes();
+    }
+
+    window.onclick = function(event) {
+      if (!event.target.matches('.dropbtn')) {
+        var dropdowns = document.getElementsByClassName("dropdown-content");
+        var i;
+        for (i = 0; i < dropdowns.length; i++) {
+          var openDropdown = dropdowns[i];
+          if (openDropdown.classList.contains('show')) {
+            openDropdown.classList.remove('show');
+          }
+        }
+      }
+    }
+  </script>
+</body>
+</html>

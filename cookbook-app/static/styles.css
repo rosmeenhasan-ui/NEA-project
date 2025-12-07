@@ -1,0 +1,425 @@
+
+* {
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Nunito', sans-serif;
+}
+
+:root {
+  --bg: #FBF1DE;
+  --text: #333333;
+  --brand-1: #2C6E49;
+  --brand-2: #437A46;
+  --card: #6A8D5A;
+  --white: #FFFFFF;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+
+.hero {
+  background-color: var(--bg);
+  padding: 3rem 2rem;
+  display: flex;
+  justify-content: center;
+}
+
+.hero-content {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  max-width: 1000px;
+  text-align: left;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.hero-icon {
+  width: 210px;
+  height: auto;
+}
+
+
+.hero-text h1,
+.hero-greet {
+  font-size: 2.2rem;
+  color: var(--brand-2);
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.hero-text p {
+  font-size: 1.1rem;
+  color: var(--brand-2);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.top-picks {
+  padding: 2rem;
+  text-align: center;
+}
+
+.top-picks h2 {
+  font-size: 2rem;
+  color: var(--brand-1);
+  margin-bottom: 2rem;
+}
+
+.cards {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  width: 200px;
+  text-decoration: none;
+  color: var(--white);
+  font-weight: bold;
+  text-align: center;
+  display: block;
+}
+
+.card img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+
+.card a {
+  text-decoration: none;
+  color: var(--white);
+  font-weight: bold;
+  display: block;
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+.recipe-stats-home {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.likes-display-home {
+  color: #dc3545;
+  font-weight: 600;
+}
+
+.stars-display-home {
+  color: #ffc107;
+  font-weight: 600;
+}
+
+.mission {
+  padding: 2rem;
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
+  line-height: 1.6;
+  background-color: #FFFFFF;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.mission h3 {
+  font-size: 1.5rem;
+  color: var(--brand-1);
+  margin-bottom: 1rem;
+  margin-top: 0;
+}
+
+.mission p {
+  margin-bottom: 1rem;
+  color: #333333;
+  font-size: 1rem;
+}
+
+.mission p:last-child {
+  margin-bottom: 0;
+}
+
+.floating-btn {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  right: 20px;
+  background-color: var(--brand-1);
+  color: var(--white);
+  padding: 10px 15px;
+  border-radius: 5px;
+  font-size: 1rem;
+  text-decoration: none;
+  border: 1px solid var(--brand-1);
+}
+
+.floating-btn:hover {
+  background-color: var(--brand-2);
+}
+
+/* Footer styles moved to footer.css */
+
+
+
+@media (max-width: 600px) {
+  .hero-content {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .card {
+    width: 90%;
+    max-width: 300px;
+  }
+}
+
+
+
+
+.heading-container {
+  background: linear-gradient(135deg, var(--white) 0%, rgba(44, 110, 73, 0.05) 100%);
+  padding: 2rem;
+  border-radius: 16px;
+  margin: 2rem auto;
+  width: fit-content;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(44, 110, 73, 0.2);
+  border: 4px solid var(--brand-1);
+}
+
+.heading-container h1 {
+  font-size: 2rem;
+  color: var(--brand-1);
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.heading-container p {
+  color: var(--brand-2);
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+#login-form, #register-form {
+  padding: 0 2rem;
+  max-width: 600px;
+  margin: 0 auto;
+  border-radius: 15px;
+  background: linear-gradient(135deg, rgba(44, 110, 73, 0.05) 0%, rgba(67, 122, 70, 0.05) 100%);
+  box-shadow: 0 8px 20px rgba(44, 110, 73, 0.2);
+}
+
+fieldset {
+  border: 4px solid var(--brand-1);
+  border-radius: 16px;
+  background: var(--white) !important;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(44, 110, 73, 0.15);
+  display: grid;
+  grid-template-columns: 1fr;
+  row-gap: 1rem;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  color: var(--brand-1);
+  margin-bottom: 0.5rem;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 14px;
+  border: 3px solid var(--brand-1);
+  border-radius: 8px;
+  background-color: white !important;
+  color: #333;
+  font-family: 'Nunito', sans-serif;
+  box-shadow: 0 2px 4px rgba(44, 110, 73, 0.1);
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--brand-2);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(44, 110, 73, 0.2);
+  transform: translateY(-1px);
+}
+
+input::placeholder, textarea::placeholder {
+  color: #999;
+  font-family: 'Nunito', sans-serif;
+}
+
+.submit-container {
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+input[type="submit"], button[type="submit"], button {
+  background: linear-gradient(135deg, var(--brand-1) 0%, var(--brand-2) 100%);
+  color: white;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  border: 3px solid var(--brand-1);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  box-shadow: 0 4px 8px rgba(44, 110, 73, 0.3);
+  transition: all 0.3s ease;
+}
+
+input[type="submit"]:hover, button[type="submit"]:hover, button:hover {
+  background: linear-gradient(135deg, #1e4a2e 0%, #2d5a30 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(44, 110, 73, 0.4);
+}
+
+.radio-group, .checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.radio-label, .checkbox-label {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  color: var(--text);
+  gap: 0.5rem;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 6px;
+}
+
+
+input[type="checkbox"], input[type="radio"] {
+  width: auto;
+  margin: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.terms-and-conditions {
+  display: flex;
+  align-items: center;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+  color: var(--text);
+  gap: 0.5rem;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 6px;
+}
+
+
+.terms-and-conditions a {
+  color: var(--brand-1);
+  text-decoration: none;
+}
+
+/* Empty State Styling */
+.empty-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+  padding: 2rem;
+  text-align: center;
+}
+
+.empty-state-content {
+  max-width: 400px;
+  background: linear-gradient(135deg, var(--white) 0%, rgba(44, 110, 73, 0.05) 100%);
+  padding: 2rem;
+  border-radius: 15px;
+  border: 2px solid var(--brand-1);
+  box-shadow: 0 8px 20px rgba(44, 110, 73, 0.2);
+}
+
+.empty-state-content h2 {
+  color: var(--brand-1);
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.empty-state-content p {
+  color: var(--brand-2);
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.create-recipe-btn {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--brand-1) 0%, var(--brand-2) 100%);
+  color: white;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  border: 2px solid var(--brand-1);
+  border-radius: 8px;
+  text-decoration: none;
+  font-family: 'Nunito', sans-serif;
+  box-shadow: 0 4px 8px rgba(44, 110, 73, 0.3);
+  transition: all 0.3s ease;
+}
+
+.create-recipe-btn:hover {
+  background: linear-gradient(135deg, #1e4a2e 0%, #2d5a30 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(44, 110, 73, 0.4);
+  color: white;
+  text-decoration: none;
+}
+
+.terms-and-conditions a:hover {
+  text-decoration: underline;
+}
+
+footer {
+  position: static !important;
+  background: linear-gradient(135deg, #2C6E49 0%, #437A46 100%) !important;
+  color: white !important;
+  text-align: center !important;
+  padding: 1.5rem !important;
+  margin-top: 3rem !important;
+  font-family: 'Nunito', sans-serif !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  height: auto !important;
+  z-index: auto !important;
+}
+
+footer p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
